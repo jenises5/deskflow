@@ -1,7 +1,7 @@
 from datetime import datetime
 
 from sqlalchemy import Text, ForeignKey, DateTime, func
-from sqlalchemy.orm import Mapped, mapped_column
+from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.database import Base
 
@@ -27,3 +27,7 @@ class Comment(Base):
         DateTime(timezone=True),
         server_default=func.now()
     )
+
+    # Relationships
+    ticket: Mapped["Ticket"] = relationship("Ticket", back_populates="comments")
+    author: Mapped["User"] = relationship("User", back_populates="comments")

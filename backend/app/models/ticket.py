@@ -1,9 +1,10 @@
 from datetime import datetime
 from enum import Enum
+from typing import List, Optional
 
 from sqlalchemy import String, Text, ForeignKey, DateTime, func
 from sqlalchemy import Enum as SQLEnum
-from sqlalchemy.orm import Mapped, mapped_column
+from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.database import Base
 
@@ -67,3 +68,9 @@ class Ticket(Base):
         server_default=func.now(),
         onupdate=func.now()
     )
+
+    # Relationships
+    category: Mapped["Category"] = relationship("Category")
+    creator: Mapped["User"] = relationship("User", foreign_keys=[created_by], back_populates="tickets_created")
+    assignee: Mapped[Optional["User"]] = relationship("User", foreign_keys=[assigned_to], back_populates="tickets_assigned")
+    comments: Mapped[List["Comment"]] = relationship("Comment", back_populates="ticket", cascade="all, delete-orphan")
